@@ -4,16 +4,17 @@
       <AppHeader class="sticky top-0 z-30" />
       <div class="flex">
         <Sidebar
-          class="fixed left-0 top-[57px] bottom-0 w-64 border-r-4 border-black overflow-y-auto z-20"
+          class="fixed left-0 top-[57px] bottom-0 w-64 border-r-4 border-black overflow-y-auto z-20 hidden lg:block"
         />
         <main
-          class="ml-64 flex-1 min-h-[calc(100vh-57px)]"
-          :class="{ 'pb-20': hasPlayer }"
+          class="flex-1 min-h-[calc(100vh-57px)] ml-0 lg:ml-64"
+          :class="{ 'pb-20': hasPlayer, 'pb-16 md:pb-0': !hasPlayer }"
         >
           <router-view />
         </main>
       </div>
       <PlayerBar />
+      <MobileNav />
     </div>
     <router-view v-else />
     <div class="fixed top-4 right-4 z-[100] space-y-2">
@@ -46,6 +47,7 @@ import { usePlayerStore } from './stores/playerStore.js';
 import AppHeader from './components/AppHeader.vue';
 import Sidebar from './components/Sidebar.vue';
 import PlayerBar from './components/PlayerBar.vue';
+import MobileNav from './components/MobileNav.vue';
 import { useKeyboard } from './composables/useKeyboard.js';
 
 const route = useRoute();

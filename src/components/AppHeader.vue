@@ -19,7 +19,7 @@
           <p class="text-xs font-bold text-gray-500 px-2 py-1">TRACKS</p>
           <div v-for="track in searchResults.tracks.slice(0, 5)" :key="track._id" @click="playSearchTrack(track)" class="flex items-center gap-3 px-2 py-2 hover:bg-gray-100 rounded cursor-pointer">
             <div class="w-8 h-8 bg-gray-300 rounded border border-black flex-shrink-0 overflow-hidden">
-              <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" />
+              <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" />
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-black truncate">{{ track.title }}</p>
@@ -43,7 +43,7 @@
       </button>
       <button @click="goToProfile" class="text-black hover:opacity-80">
         <div class="w-8 h-8 rounded-full bg-noctune-dark overflow-hidden border-2 border-black">
-          <img v-if="authStore.user?.avatarUrl" :src="formatUrl(authStore.user.avatarUrl)" class="w-full h-full object-cover" />
+              <img v-if="authStore.user?.avatarUrl" :src="formatUrl(authStore.user.avatarUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
           <div v-else class="w-full h-full flex items-center justify-center">
             <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
           </div>
@@ -68,6 +68,10 @@ const authStore = useAuthStore()
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
 const { requireAuth } = useAuthGate()
+
+function onImgError(e) {
+  e.target.style.display = 'none'
+}
 
 const query = ref('')
 const searchResults = ref(null)

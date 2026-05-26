@@ -22,7 +22,7 @@
     <template v-else-if="playlist">
       <div class="flex items-start gap-8 mb-8">
         <div class="w-56 h-56 rounded-2xl overflow-hidden border-4 border-black flex-shrink-0 bg-black">
-          <img v-if="playlist.coverUrl" :src="formatUrl(playlist.coverUrl)" class="w-full h-full object-cover" />
+          <img v-if="playlist.coverUrl" :src="formatUrl(playlist.coverUrl)" class="w-full h-full object-cover" loading="lazy" />
           <div v-else class="w-full h-full flex items-center justify-center">
             <svg class="w-40 h-24 text-white/60" viewBox="0 0 100 50">
               <rect x="5" y="20" width="4" height="15" fill="currentColor"/>
@@ -54,6 +54,10 @@
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               PLAY
             </button>
+            <button @click="handleDeletePlaylist" class="bg-red-400 border-2 border-black px-4 py-2 font-bold flex items-center gap-2 rounded-lg hover:bg-red-500 transition-colors cursor-pointer text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              DELETE
+            </button>
           </div>
         </div>
       </div>
@@ -63,7 +67,7 @@
           <span class="w-12 text-center">#</span>
           <span class="flex-1 text-center">TITLE</span>
           <span class="w-48 text-center">ARTIST</span>
-          <span class="w-12 text-center"></span>
+          <span class="w-24 text-center"></span>
         </div>
         <div class="divide-y divide-gray-200">
           <div v-for="(track, index) in playlist.tracks" :key="track._id"
@@ -77,7 +81,7 @@
             </span>
             <div class="flex-1 flex items-center gap-4">
               <div class="w-12 h-12 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black">
-                <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" />
+                <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
               </div>
               <span class="font-medium text-sm truncate" :class="isCurrentTrack(track) ? 'text-noctune-teal' : 'text-black'">{{ track.title }}</span>
             </div>
@@ -87,6 +91,9 @@
             </button>
             <button @click.stop="openAddToPlaylist(track)" class="w-8 flex justify-center transition-colors text-gray-400 hover:text-noctune-teal cursor-pointer">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            </button>
+            <button @click.stop="handleRemoveTrack(track)" class="w-8 flex justify-center transition-colors text-red-400 hover:text-red-600 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
           <div v-if="!playlist.tracks?.length" class="p-8 text-center text-gray-500">No tracks in this playlist yet</div>
@@ -101,7 +108,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import { useAuthStore } from '../stores/authStore.js'
@@ -109,11 +116,14 @@ import api from '../lib/api.js'
 import { formatUrl } from '../lib/utils.js'
 import { useAuthGate } from '../composables/useAuthGate.js'
 import AddToPlaylistModal from '../components/AddToPlaylistModal.vue'
+import { useUiStore } from '../stores/uiStore.js'
 
 const route = useRoute()
+const router = useRouter()
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
 const authStore = useAuthStore()
+const uiStore = useUiStore()
 const { requireAuth } = useAuthGate()
 
 const playlist = ref(null)
@@ -127,6 +137,10 @@ function openAddToPlaylist(track) {
     redirectTo: '/login',
     onAuthenticated: () => { showAddModal.value = true }
   })
+}
+
+function onImgError(e) {
+  e.target.style.display = 'none'
 }
 
 function isCurrentTrack(track) {
@@ -159,6 +173,34 @@ function toggleLike(track) {
     redirectTo: '/login',
     onAuthenticated: () => authStore.toggleLike(track._id)
   })
+}
+
+async function handleRemoveTrack(track) {
+  if (!playlist.value) return
+  try {
+    const { data } = await api.delete(`/playlists/${route.params.id}/tracks`, {
+      data: { trackId: track._id }
+    })
+    if (data.success) {
+      playlist.value.tracks = playlist.value.tracks.filter((t) => t._id !== track._id)
+      uiStore.showToast('Removed from playlist', 'info')
+    }
+  } catch {
+    uiStore.showToast('Failed to remove track', 'error')
+  }
+}
+
+async function handleDeletePlaylist() {
+  if (!confirm('Delete this playlist forever?')) return
+  try {
+    const { data } = await api.delete(`/playlists/${route.params.id}`)
+    if (data.success) {
+      uiStore.showToast('Playlist deleted', 'success')
+      router.push('/playlist')
+    }
+  } catch {
+    uiStore.showToast('Failed to delete playlist', 'error')
+  }
 }
 
 onMounted(async () => {

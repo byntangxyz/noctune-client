@@ -9,6 +9,8 @@ import PlaylistPage from '../views/PlaylistPage.vue'
 import PlaylistDetail from '../views/PlaylistDetail.vue'
 import ProfilePage from '../views/ProfilePage.vue'
 import AdminPage from '../views/AdminPage.vue'
+import ArtistView from '../views/ArtistView.vue'
+import NotFoundPage from '../views/NotFoundPage.vue'
 
 const routes = [
   { path: '/', redirect: '/home' },
@@ -19,7 +21,9 @@ const routes = [
   { path: '/playlist', name: 'Playlist', component: PlaylistPage },
   { path: '/playlist/:id', name: 'PlaylistDetail', component: PlaylistDetail },
   { path: '/profile', name: 'Profile', component: ProfilePage },
+  { path: '/artist/:name', name: 'Artist', component: ArtistView },
   { path: '/admin/tracks', name: 'AdminTracks', component: AdminPage, meta: { admin: true } },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundPage },
 ]
 
 const router = createRouter({
@@ -39,6 +43,10 @@ router.beforeEach((to, from, next) => {
   }
 
   next()
+})
+
+router.afterEach(() => {
+  window.scrollTo(0, 0)
 })
 
 export default router

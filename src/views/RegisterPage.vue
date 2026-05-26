@@ -6,19 +6,7 @@
           <span v-for="i in 16" :key="i" class="w-2 h-2 bg-black/40 rounded-full"></span>
         </div>
         <div class="flex flex-col items-center justify-center h-full">
-          <div class="relative">
-            <div class="w-48 h-48 flex items-center justify-center">
-              <svg viewBox="0 0 120 120" class="w-full h-full">
-                <polygon points="40,35 80,35 90,50 50,50" fill="#ff6b35"/>
-                <polygon points="40,35 50,50 50,90 40,75" fill="#e85a2a"/>
-                <polygon points="50,50 90,50 90,90 50,90" fill="#ff8c5a"/>
-                <polygon points="40,75 50,90 50,70 40,55" fill="#1a1a1a"/>
-                <polygon points="70,50 90,50 90,70 70,70" fill="#1a1a1a"/>
-                <polygon points="50,70 70,70 70,90 50,90" fill="#1a1a1a"/>
-              </svg>
-            </div>
-          </div>
-          <h1 class="text-4xl font-mono font-bold text-noctune-dark tracking-wider mt-4">noctune</h1>
+          <img src="/logo_transparent.png" alt="Noctune" class="w-48 h-48 object-contain" loading="lazy" />
         </div>
       </div>
       <div class="w-1/2 bg-white rounded-3xl m-4 p-10">

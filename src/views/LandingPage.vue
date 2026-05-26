@@ -13,9 +13,30 @@
         </div>
       </div>
       <div class="w-80 h-80 rounded-2xl overflow-hidden border-4 border-black flex-shrink-0">
-        <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop" alt="Music illustration" class="w-full h-full object-cover" />
+        <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop" alt="Music illustration" class="w-full h-full object-cover" loading="lazy" />
       </div>
     </div>
+
+    <section v-if="recentTracks.length" class="mb-10">
+      <h2 class="text-2xl font-black text-black mb-6 flex items-center">
+        RECENTLY PLAYED
+        <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm2-11H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div v-for="track in recentTracks" :key="track._id"
+          @click="playTrack(track, true)"
+          class="bg-white rounded-xl border-2 border-black overflow-hidden hover:scale-[1.02] transition-transform cursor-pointer group"
+        >
+          <div class="aspect-square bg-gray-300 relative overflow-hidden">
+            <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
+          </div>
+          <div class="p-2">
+            <p class="text-xs font-bold text-black truncate">{{ track.title }}</p>
+            <p class="text-[10px] text-gray-500 truncate">{{ track.artist }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section>
       <h2 class="text-2xl font-black text-black mb-6 flex items-center">
@@ -44,7 +65,7 @@
           :class="isCurrentTrack(track) ? 'border-4 border-noctune-teal' : 'border-2 border-black'"
         >
           <div class="aspect-square bg-gray-300 relative overflow-hidden">
-            <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" />
+            <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
             <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
               <div class="w-12 h-12 rounded-full flex items-center justify-center border-2 border-black opacity-0 group-hover:opacity-100 transition-opacity"
                 :class="isCurrentTrack(track) && playerStore.isPlaying ? 'bg-white' : 'bg-noctune-yellow'">
@@ -94,6 +115,40 @@ const tracks = ref([])
 const loading = ref(true)
 const trackToAdd = ref(null)
 const showAddModal = ref(false)
+const recentTracks = ref([])
+
+const RECENT_KEY = 'noctune_recently_played'
+
+function loadRecent() {
+  try {
+    const stored = localStorage.getItem(RECENT_KEY)
+    return stored ? JSON.parse(stored) : []
+  } catch { return [] }
+}
+
+function saveRecent(ids) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(ids)) } catch {}
+}
+
+function addToRecent(trackId) {
+  let ids = loadRecent()
+  ids = ids.filter((id) => id !== trackId)
+  ids.unshift(trackId)
+  if (ids.length > 10) ids = ids.slice(0, 10)
+  saveRecent(ids)
+}
+
+async function fetchRecentTracks() {
+  const ids = loadRecent()
+  if (!ids.length) return
+  try {
+    const { data } = await api.post('/tracks/by-ids', { ids })
+    if (data.success) {
+      const map = new Map(data.data.map((t) => [t._id, t]))
+      recentTracks.value = ids.map((id) => map.get(id)).filter(Boolean)
+    }
+  } catch {}
+}
 
 function openAddToPlaylist(track) {
   trackToAdd.value = track
@@ -111,19 +166,24 @@ function isLiked(track) {
   return authStore.likedTrackIds?.has(track._id)
 }
 
-function playTrack(track) {
+function playTrack(track, fromRecent = false) {
   if (isCurrentTrack(track)) {
     playerStore.togglePlay()
     return
   }
-  const idx = tracks.value.findIndex((t) => t._id === track._id)
-  queueStore.setQueue(tracks.value, idx)
+  addToRecent(track._id)
+  const source = fromRecent ? recentTracks.value : tracks.value
+  const idx = source.findIndex((t) => t._id === track._id)
+  queueStore.setQueue(source, idx)
   playerStore.setTrack(track)
   playerStore.play()
 }
 
 function playFirstTrack() {
-  if (tracks.value.length) playTrack(tracks.value[0])
+  if (tracks.value.length) {
+    addToRecent(tracks.value[0]._id)
+    playTrack(tracks.value[0], false)
+  }
 }
 
 function toggleLike(track) {
@@ -131,6 +191,10 @@ function toggleLike(track) {
     redirectTo: '/login',
     onAuthenticated: () => authStore.toggleLike(track._id)
   })
+}
+
+function onImgError(e) {
+  e.target.style.display = 'none'
 }
 
 onMounted(async () => {
@@ -142,5 +206,6 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+  fetchRecentTracks()
 })
 </script>

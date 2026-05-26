@@ -84,6 +84,10 @@ const showCreateModal = ref(false)
 
 const { requireAuth } = useAuthGate()
 
+function onImgError(e) {
+  e.target.style.display = 'none'
+}
+
 const isActive = (path) => route.path === path
 const isActivePrefix = (prefix) => route.path.startsWith(prefix)
 
