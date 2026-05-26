@@ -52,16 +52,19 @@
             @click="playTrack(index)"
             class="px-6 py-3 flex items-center hover:bg-gray-50 transition-colors cursor-pointer"
           >
-            <span class="w-12 text-center text-gray-500">{{ index + 1 }}</span>
+            <span class="w-12 text-center">
+              <svg v-if="isCurrentTrack(track) && playerStore.isPlaying" class="w-4 h-4 text-noctune-teal mx-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span v-else class="text-gray-500">{{ index + 1 }}</span>
+            </span>
             <div class="flex-1 flex items-center gap-4">
               <div class="w-12 h-12 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black">
                 <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" />
               </div>
-              <span class="font-medium text-black text-sm truncate">{{ track.title }}</span>
+              <span class="font-medium text-sm truncate" :class="isCurrentTrack(track) ? 'text-noctune-teal' : 'text-black'">{{ track.title }}</span>
             </div>
             <span class="w-48 text-center text-gray-600 text-sm truncate">{{ track.artist }}</span>
-            <button @click.stop="toggleLike(track)" class="w-12 flex justify-center text-gray-400 hover:text-red-400 transition-colors">
-              <svg class="w-5 h-5" :class="track._isLiked ? 'fill-red-400 text-red-400' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <button @click.stop="toggleLike(track)" class="w-12 flex justify-center transition-colors">
+              <svg class="w-5 h-5" :class="isLiked(track) ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </button>
           </div>
           <div v-if="!playlist.tracks?.length" class="p-8 text-center text-gray-500">No tracks in this playlist yet</div>
@@ -77,11 +80,13 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
+import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
 
 const route = useRoute()
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
+const authStore = useAuthStore()
 
 const playlist = ref(null)
 const loading = ref(true)
@@ -91,11 +96,24 @@ function formatUrl(url) {
   return url.startsWith('http') ? url : `http://localhost:3001${url}`
 }
 
+function isCurrentTrack(track) {
+  return playerStore.currentTrack?._id === track._id
+}
+
+function isLiked(track) {
+  return authStore.likedTrackIds?.has(track._id)
+}
+
 function playTrack(index) {
   if (!playlist.value?.tracks?.length) return
+  const track = playlist.value.tracks[index]
+  if (isCurrentTrack(track)) {
+    playerStore.togglePlay()
+    return
+  }
   const tracks = playlist.value.tracks
   queueStore.setQueue(tracks, index)
-  playerStore.setTrack(tracks[index])
+  playerStore.setTrack(track)
   playerStore.play()
 }
 
@@ -104,17 +122,7 @@ function playAll() {
 }
 
 async function toggleLike(track) {
-  try {
-    if (track._isLiked) {
-      await api.delete(`/tracks/${track._id}/like`)
-      track._isLiked = false
-    } else {
-      await api.post(`/tracks/${track._id}/like`)
-      track._isLiked = true
-    }
-  } catch {
-    // ignore
-  }
+  await authStore.toggleLike(track._id)
 }
 
 onMounted(async () => {
@@ -122,18 +130,12 @@ onMounted(async () => {
   try {
     if (id) {
       const { data } = await api.get(`/playlists/${id}`)
-      if (data.success) {
-        playlist.value = data.data
-        playlist.value.tracks?.forEach((t) => (t._isLiked = false))
-      }
+      if (data.success) playlist.value = data.data
     } else {
       const { data } = await api.get('/playlists')
       if (data.success && data.data.length) {
         const { data: detail } = await api.get(`/playlists/${data.data[0]._id}`)
-        if (detail.success) {
-          playlist.value = detail.data
-          playlist.value.tracks?.forEach((t) => (t._isLiked = false))
-        }
+        if (detail.success) playlist.value = detail.data
       } else {
         playlist.value = { name: 'My Playlist', tracks: [] }
       }

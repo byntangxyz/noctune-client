@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => !!user.value)
   const isAdmin = computed(() => user.value?.role === 'admin')
   const isArtist = computed(() => user.value?.role === 'artist')
+  const likedTrackIds = computed(() => new Set(user.value?.likedTracks || []))
 
   async function checkSession() {
     try {
@@ -71,5 +72,27 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { user, loading, isLoggedIn, isAdmin, isArtist, checkSession, login, register, logout, updateProfile }
+  async function toggleLike(trackId) {
+    const isLiked = likedTrackIds.value.has(trackId)
+    try {
+      if (isLiked) {
+        await api.delete(`/tracks/${trackId}/like`)
+        if (user.value) {
+          user.value.likedTracks = user.value.likedTracks.filter((id) => id !== trackId)
+        }
+      } else {
+        await api.post(`/tracks/${trackId}/like`)
+        if (user.value) {
+          user.value.likedTracks.push(trackId)
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return {
+    user, loading, isLoggedIn, isAdmin, isArtist, likedTrackIds,
+    checkSession, login, register, logout, updateProfile, toggleLike,
+  }
 })

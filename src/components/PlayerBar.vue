@@ -42,8 +42,8 @@
       </div>
 
       <div class="w-80 flex items-center justify-end gap-3">
-        <button @click="toggleLike" class="text-gray-400 hover:text-red-400 transition-colors">
-          <svg class="w-5 h-5" :class="isLiked ? 'text-red-400 fill-current' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <button @click="toggleLike" class="transition-colors">
+          <svg class="w-5 h-5" :class="isLiked ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
         </button>
         <div class="flex items-center gap-2">
           <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
@@ -58,10 +58,12 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
-import api from '../lib/api.js'
+import { useAuthStore } from '../stores/authStore.js'
 
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
+const authStore = useAuthStore()
+
 const isLiked = ref(false)
 
 function onTrackEnd() {
@@ -106,32 +108,21 @@ function playPrev() {
   }
 }
 
-watch(() => playerStore.currentTrack?.id, async (id) => {
-  if (!id) return
-  try {
-    const { data } = await api.get('/auth/me')
-    if (data.success) {
-      isLiked.value = data.data.likedTracks?.includes(id) || false
-    }
-  } catch {
-    isLiked.value = false
-  }
-})
-
 async function toggleLike() {
   if (!playerStore.currentTrack) return
   const id = playerStore.currentTrack._id || playerStore.currentTrack.id
-  try {
-    if (isLiked.value) {
-      await api.delete(`/tracks/${id}/like`)
-    } else {
-      await api.post(`/tracks/${id}/like`)
-    }
-    isLiked.value = !isLiked.value
-  } catch {
-    // ignore
-  }
+  await authStore.toggleLike(id)
 }
+
+// Sync isLiked ref reactively from authStore
+watch(() => playerStore.currentTrack?._id, (id) => {
+  isLiked.value = id ? authStore.likedTrackIds.has(id) : false
+}, { immediate: true })
+
+watch(() => authStore.user?.likedTracks?.length, () => {
+  const id = playerStore.currentTrack?._id
+  if (id) isLiked.value = authStore.likedTrackIds.has(id)
+})
 </script>
 
 <style scoped>
