@@ -46,6 +46,7 @@ import { usePlayerStore } from './stores/playerStore.js';
 import AppHeader from './components/AppHeader.vue';
 import Sidebar from './components/Sidebar.vue';
 import PlayerBar from './components/PlayerBar.vue';
+import { useKeyboard } from './composables/useKeyboard.js';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -55,6 +56,8 @@ const playerStore = usePlayerStore();
 const isAuthPage = computed(() => route.meta?.guest === true)
 
 const hasPlayer = computed(() => !!playerStore.currentTrack);
+
+useKeyboard();
 
 function toastClass(type) {
   return (

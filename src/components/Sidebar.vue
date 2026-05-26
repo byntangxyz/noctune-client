@@ -62,6 +62,8 @@
     </div>
 
     <div class="flex-1"></div>
+
+    <CreatePlaylistModal :show="showCreateModal" @close="showCreateModal = false" @created="onPlaylistCreated" />
   </aside>
 </template>
 
@@ -71,12 +73,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
 import { useAuthGate } from '../composables/useAuthGate.js'
+import CreatePlaylistModal from './CreatePlaylistModal.vue'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
 const playlists = ref([])
+const showCreateModal = ref(false)
 
 const { requireAuth } = useAuthGate()
 
@@ -94,17 +98,13 @@ async function fetchPlaylists() {
 function openCreatePlaylist() {
   requireAuth({
     redirectTo: '/login',
-    onAuthenticated: async () => {
-      const name = prompt('Playlist name:')
-      if (!name?.trim()) return
-      try {
-        const { data } = await api.post('/playlists', { name: name.trim() })
-        if (data.success) {
-          playlists.value.push(data.data)
-        }
-      } catch {}
-    }
+    onAuthenticated: () => { showCreateModal.value = true }
   })
+}
+
+function onPlaylistCreated(playlist) {
+  showCreateModal.value = false
+  playlists.value.unshift(playlist)
 }
 
 onMounted(fetchPlaylists)

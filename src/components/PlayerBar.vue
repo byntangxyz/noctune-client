@@ -36,7 +36,13 @@
         </div>
         <div class="flex items-center gap-3 w-full max-w-lg">
           <span class="text-xs text-gray-400 w-10 text-right">{{ playerStore.formattedProgress }}</span>
-          <input type="range" :value="playerStore.progress" @input="onSeek" min="0" :max="playerStore.duration || 1" step="0.1" class="flex-1 h-1 bg-gray-600 rounded-full appearance-none cursor-pointer range-player" />
+          <div class="relative flex-1" @mousemove="onSeekHover" @mouseleave="seekTooltipVal = null">
+            <div v-if="seekTooltipVal !== null" class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded whitespace-nowrap z-10"
+              :style="{ left: `${(seekTooltipVal / (playerStore.duration || 1)) * 100}%` }">
+              {{ formatSeekTime(seekTooltipVal) }}
+            </div>
+            <input type="range" :value="playerStore.progress" @input="onSeek" min="0" :max="playerStore.duration || 1" step="0.1" class="w-full h-1 bg-gray-600 rounded-full appearance-none cursor-pointer range-player" />
+          </div>
           <span class="text-xs text-gray-400 w-10">{{ playerStore.formattedDuration }}</span>
         </div>
       </div>
@@ -68,6 +74,19 @@ const authStore = useAuthStore()
 const { requireAuth } = useAuthGate()
 
 const isLiked = ref(false)
+const seekTooltipVal = ref(null)
+
+function formatSeekTime(seconds) {
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+function onSeekHover(e) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  const pct = (e.clientX - rect.left) / rect.width
+  seekTooltipVal.value = pct * playerStore.duration
+}
 
 function onTrackEnd() {
   const next = queueStore.nextTrack()
