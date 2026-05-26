@@ -15,11 +15,11 @@ function load(url) {
   howl = new Howl({
     src: [url],
     html5: true,
-    onplay: () => listeners.onPlay?.(),
-    onpause: () => listeners.onPause?.(),
-    onend: () => listeners.onEnd?.(),
-    onloaderror: () => listeners.onError?.(),
-    onplayerror: () => listeners.onError?.(),
+    onplay: () => listeners.play?.(),
+    onpause: () => listeners.pause?.(),
+    onend: () => listeners.end?.(),
+    onloaderror: () => listeners.error?.(),
+    onplayerror: () => listeners.error?.(),
   })
 }
 
