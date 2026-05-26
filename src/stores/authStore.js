@@ -14,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function checkSession() {
     try {
       const { data } = await api.get('/auth/me')
-      if (data.success) user.value = data.data
+      if (data.success) user.value = data.data.user
     } catch {
       user.value = null
     }

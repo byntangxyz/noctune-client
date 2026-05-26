@@ -60,6 +60,7 @@ import { useAuthStore } from '../stores/authStore.js'
 import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import api from '../lib/api.js'
+import { formatUrl } from '../lib/utils.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -69,11 +70,6 @@ const queueStore = useQueueStore()
 const query = ref('')
 const searchResults = ref(null)
 let searchTimeout = null
-
-function formatUrl(url) {
-  if (!url) return ''
-  return url.startsWith('http') ? url : `http://localhost:3001${url}`
-}
 
 function onSearch() {
   clearTimeout(searchTimeout)

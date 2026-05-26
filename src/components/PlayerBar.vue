@@ -59,6 +59,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import { useAuthStore } from '../stores/authStore.js'
+import { formatUrl } from '../lib/utils.js'
 
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
@@ -78,11 +79,7 @@ onMounted(() => {
   playerStore.onEnd(onTrackEnd)
 })
 
-const coverSrc = computed(() => {
-  const url = playerStore.currentTrack?.coverUrl
-  if (!url) return ''
-  return url.startsWith('http') ? url : `http://localhost:3001${url}`
-})
+const coverSrc = computed(() => formatUrl(playerStore.currentTrack?.coverUrl))
 
 function onSeek(e) {
   playerStore.seek(parseFloat(e.target.value))

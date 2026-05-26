@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import audioEngine from '../lib/audioEngine.js'
+import { formatUrl } from '../lib/utils.js'
 
 export const usePlayerStore = defineStore('player', () => {
   const currentTrack = ref(null)
@@ -22,9 +23,7 @@ export const usePlayerStore = defineStore('player', () => {
     isPlaying.value = false
     stopSeekInterval()
 
-    const audioUrl = track.audioUrl.startsWith('http')
-      ? track.audioUrl
-      : `http://localhost:3001${track.audioUrl}`
+    const audioUrl = formatUrl(track.audioUrl)
 
     audioEngine.load(audioUrl)
     audioEngine.on('play', () => { isPlaying.value = true })

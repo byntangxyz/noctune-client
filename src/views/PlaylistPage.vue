@@ -82,6 +82,7 @@ import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
+import { formatUrl } from '../lib/utils.js'
 
 const route = useRoute()
 const playerStore = usePlayerStore()
@@ -90,11 +91,6 @@ const authStore = useAuthStore()
 
 const playlist = ref(null)
 const loading = ref(true)
-
-function formatUrl(url) {
-  if (!url) return ''
-  return url.startsWith('http') ? url : `http://localhost:3001${url}`
-}
 
 function isCurrentTrack(track) {
   return playerStore.currentTrack?._id === track._id
