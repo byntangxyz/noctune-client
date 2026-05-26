@@ -47,7 +47,7 @@
         </button>
         <p class="text-center mt-6 text-gray-600">
           Already have an account?
-          <router-link to="/" class="text-noctune-orange font-bold hover:underline">Login</router-link>
+          <router-link to="/login" class="text-noctune-orange font-bold hover:underline">Login</router-link>
         </p>
       </div>
     </div>

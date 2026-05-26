@@ -62,10 +62,12 @@ import { useQueueStore } from '../stores/queueStore.js'
 import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
 import { formatUrl } from '../lib/utils.js'
+import { useAuthGate } from '../composables/useAuthGate.js'
 
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
 const authStore = useAuthStore()
+const { requireAuth } = useAuthGate()
 
 const tracks = ref([])
 const loading = ref(true)
@@ -93,8 +95,11 @@ function playFirstTrack() {
   if (tracks.value.length) playTrack(tracks.value[0])
 }
 
-async function toggleLike(track) {
-  await authStore.toggleLike(track._id)
+function toggleLike(track) {
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: () => authStore.toggleLike(track._id)
+  })
 }
 
 onMounted(async () => {

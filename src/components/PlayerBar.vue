@@ -60,10 +60,12 @@ import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import { useAuthStore } from '../stores/authStore.js'
 import { formatUrl } from '../lib/utils.js'
+import { useAuthGate } from '../composables/useAuthGate.js'
 
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
 const authStore = useAuthStore()
+const { requireAuth } = useAuthGate()
 
 const isLiked = ref(false)
 
@@ -105,10 +107,13 @@ function playPrev() {
   }
 }
 
-async function toggleLike() {
+function toggleLike() {
   if (!playerStore.currentTrack) return
   const id = playerStore.currentTrack._id || playerStore.currentTrack.id
-  await authStore.toggleLike(id)
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: () => authStore.toggleLike(id)
+  })
 }
 
 // Sync isLiked ref reactively from authStore

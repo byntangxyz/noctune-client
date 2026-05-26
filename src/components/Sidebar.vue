@@ -70,12 +70,15 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
+import { useAuthGate } from '../composables/useAuthGate.js'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
 const playlists = ref([])
+
+const { requireAuth } = useAuthGate()
 
 const isActive = (path) => route.path === path
 const isActivePrefix = (prefix) => route.path.startsWith(prefix)
@@ -88,15 +91,20 @@ async function fetchPlaylists() {
   } catch {}
 }
 
-async function openCreatePlaylist() {
-  const name = prompt('Playlist name:')
-  if (!name?.trim()) return
-  try {
-    const { data } = await api.post('/playlists', { name: name.trim() })
-    if (data.success) {
-      playlists.value.push(data.data)
+function openCreatePlaylist() {
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: async () => {
+      const name = prompt('Playlist name:')
+      if (!name?.trim()) return
+      try {
+        const { data } = await api.post('/playlists', { name: name.trim() })
+        if (data.success) {
+          playlists.value.push(data.data)
+        }
+      } catch {}
     }
-  } catch {}
+  })
 }
 
 onMounted(fetchPlaylists)

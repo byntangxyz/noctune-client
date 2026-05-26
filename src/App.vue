@@ -52,9 +52,7 @@ const authStore = useAuthStore();
 const uiStore = useUiStore();
 const playerStore = usePlayerStore();
 
-const isAuthPage = computed(() => {
-  return route.meta?.guest === true || route.path === '/register';
-});
+const isAuthPage = computed(() => route.meta?.guest === true)
 
 const hasPlayer = computed(() => !!playerStore.currentTrack);
 

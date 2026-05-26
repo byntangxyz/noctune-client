@@ -41,14 +41,14 @@
           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
         </svg>
       </button>
-      <router-link to="/profile" class="text-black hover:opacity-80">
+      <button @click="goToProfile" class="text-black hover:opacity-80">
         <div class="w-8 h-8 rounded-full bg-noctune-dark overflow-hidden border-2 border-black">
           <img v-if="authStore.user?.avatarUrl" :src="formatUrl(authStore.user.avatarUrl)" class="w-full h-full object-cover" />
           <div v-else class="w-full h-full flex items-center justify-center">
             <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
           </div>
         </div>
-      </router-link>
+      </button>
     </div>
   </header>
 </template>
@@ -61,11 +61,13 @@ import { usePlayerStore } from '../stores/playerStore.js'
 import { useQueueStore } from '../stores/queueStore.js'
 import api from '../lib/api.js'
 import { formatUrl } from '../lib/utils.js'
+import { useAuthGate } from '../composables/useAuthGate.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
+const { requireAuth } = useAuthGate()
 
 const query = ref('')
 const searchResults = ref(null)
@@ -100,6 +102,16 @@ function playSearchTrack(track) {
 }
 
 function toggleLikeRedirect() {
-  router.push('/library')
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: () => router.push('/library')
+  })
+}
+
+function goToProfile() {
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: () => router.push('/profile')
+  })
 }
 </script>

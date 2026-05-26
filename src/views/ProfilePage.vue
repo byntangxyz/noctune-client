@@ -77,6 +77,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
 import { formatUrl } from '../lib/utils.js'
+import { useAuthGate } from '../composables/useAuthGate.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -138,10 +139,14 @@ async function handleUpdate() {
 
 async function handleLogout() {
   await authStore.logout()
-  router.push('/')
+  router.push('/login')
 }
 
 onMounted(async () => {
+  if (!authStore.isLoggedIn) {
+    router.push('/login')
+    return
+  }
   try {
     const { data } = await api.get('/tracks/liked')
     if (data.success) {
