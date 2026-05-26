@@ -82,8 +82,11 @@
               <span class="font-medium text-sm truncate" :class="isCurrentTrack(track) ? 'text-noctune-teal' : 'text-black'">{{ track.title }}</span>
             </div>
             <span class="w-48 text-center text-gray-600 text-sm truncate">{{ track.artist }}</span>
-            <button @click.stop="toggleLike(track)" class="w-12 flex justify-center transition-colors cursor-pointer">
+            <button @click.stop="toggleLike(track)" class="w-10 flex justify-center transition-colors cursor-pointer">
               <svg class="w-5 h-5" :class="isLiked(track) ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+            <button @click.stop="openAddToPlaylist(track)" class="w-8 flex justify-center transition-colors text-gray-400 hover:text-noctune-teal cursor-pointer">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
             </button>
           </div>
           <div v-if="!playlist.tracks?.length" class="p-8 text-center text-gray-500">No tracks in this playlist yet</div>
@@ -92,6 +95,8 @@
     </template>
     <div v-else class="text-center py-20 text-gray-500">Playlist not found</div>
   </div>
+
+  <AddToPlaylistModal :show="showAddModal" :track-id="trackToAdd?._id" @close="showAddModal = false" />
 </template>
 
 <script setup>
@@ -103,6 +108,7 @@ import { useAuthStore } from '../stores/authStore.js'
 import api from '../lib/api.js'
 import { formatUrl } from '../lib/utils.js'
 import { useAuthGate } from '../composables/useAuthGate.js'
+import AddToPlaylistModal from '../components/AddToPlaylistModal.vue'
 
 const route = useRoute()
 const playerStore = usePlayerStore()
@@ -112,6 +118,16 @@ const { requireAuth } = useAuthGate()
 
 const playlist = ref(null)
 const loading = ref(true)
+const trackToAdd = ref(null)
+const showAddModal = ref(false)
+
+function openAddToPlaylist(track) {
+  trackToAdd.value = track
+  requireAuth({
+    redirectTo: '/login',
+    onAuthenticated: () => { showAddModal.value = true }
+  })
+}
 
 function isCurrentTrack(track) {
   return playerStore.currentTrack?._id === track._id
