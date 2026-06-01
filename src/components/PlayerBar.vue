@@ -61,12 +61,12 @@
         </div>
       </div>
 
-      <div class="w-56 lg:w-80 flex items-center justify-end gap-2">
+      <div class="lg:w-80 flex items-center justify-end gap-2">
         <span class="text-xs text-gray-500 font-mono hidden lg:inline">{{ queuePosition }}</span>
         <button @click="toggleLike" class="transition-colors">
           <svg class="w-5 h-5" :class="isLiked ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
         </button>
-        <div class="flex items-center gap-1">
+        <div class="hidden lg:flex items-center gap-1">
           <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
           <div class="relative w-16 h-2" @click="onVolumeClick">
             <div class="w-full h-full bg-gray-700 border border-gray-500 rounded cursor-pointer">

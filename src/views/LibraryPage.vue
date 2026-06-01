@@ -11,7 +11,7 @@
         <p class="text-gray-500 mb-4">No liked tracks yet</p>
         <router-link to="/home" class="bg-noctune-yellow border-2 border-black px-6 py-3 font-bold inline-block hover:bg-yellow-400 transition-colors rounded-lg">Discover Music</router-link>
       </div>
-      <div v-else class="grid grid-cols-4 gap-6">
+      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         <div v-for="track in likedTracks" :key="track._id"
           @click="playTrack(track, true)"
           class="group cursor-pointer bg-white rounded-2xl border-2 border-black overflow-hidden hover:scale-[1.02] transition-transform"
