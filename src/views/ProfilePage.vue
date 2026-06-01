@@ -1,7 +1,7 @@
 <template>
   <div class="p-8">
-    <div class="bg-white rounded-2xl border-4 border-black p-6 mb-6 flex items-center gap-8">
-      <div class="w-40 h-40 rounded-full border-4 border-black overflow-hidden flex-shrink-0 bg-gray-300">
+    <div class="bg-white rounded-2xl border-4 border-black p-4 sm:p-6 mb-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-8">
+      <div class="w-24 h-24 sm:w-40 sm:h-40 rounded-full border-4 border-black overflow-hidden flex-shrink-0 bg-gray-300">
         <img v-if="authStore.user?.avatarUrl" :src="formatUrl(authStore.user.avatarUrl)" alt="Profile" class="w-full h-full object-cover" loading="lazy" />
         <div v-else class="w-full h-full flex items-center justify-center">
           <svg class="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -9,13 +9,13 @@
       </div>
 
       <div class="flex-1">
-        <h1 class="text-3xl font-black text-black mb-1">{{ userDisplayName }}</h1>
+        <h1 class="text-2xl sm:text-3xl font-black text-black mb-1">{{ userDisplayName }}</h1>
         <p class="text-gray-600 mb-3">@{{ authStore.user?.username || 'username' }}</p>
         <div class="inline-flex items-center gap-2 border-2 border-noctune-orange text-noctune-orange px-3 py-1 rounded-full mb-4">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
           <span class="text-sm font-medium">{{ authStore.user?.role === 'admin' ? 'Admin' : 'Premium Member' }}</span>
         </div>
-        <div class="flex gap-4">
+        <div class="flex justify-center sm:justify-start gap-4">
           <button @click="toggleEdit" class="border-2 border-black px-4 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-gray-100 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             {{ editing ? 'Cancel' : 'Edit Profile' }}
@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <div v-if="editing" class="bg-white rounded-2xl border-4 border-black p-6 mb-6">
+    <div v-if="editing" class="bg-white rounded-2xl border-4 border-black p-4 sm:p-6 mb-6">
       <h3 class="text-xl font-black text-black mb-4">Edit Profile</h3>
       <p v-if="editError" class="text-red-500 text-sm mb-4">{{ editError }}</p>
       <p v-if="editSuccess" class="text-green-600 text-sm mb-4">{{ editSuccess }}</p>
@@ -52,7 +52,7 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border-4 border-black p-6 mb-6 flex justify-center gap-12">
+    <div class="bg-white rounded-2xl border-4 border-black p-4 sm:p-6 mb-6 flex justify-center gap-8 sm:gap-12">
       <div class="flex items-center gap-4">
         <div class="w-14 h-14 bg-noctune-orange rounded-xl flex items-center justify-center border-2 border-black">
           <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
