@@ -30,7 +30,7 @@
           <div class="aspect-square bg-gray-300 relative overflow-hidden">
             <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
           </div>
-          <div class="p-2">
+          <div class="p-1.5 sm:p-2">
             <p class="text-xs font-bold text-black truncate">{{ track.title }}</p>
             <p class="text-[10px] text-gray-500 truncate">{{ track.artist }}</p>
           </div>
@@ -46,7 +46,7 @@
       <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         <div v-for="i in 4" :key="i" class="animate-pulse rounded-2xl border-2 border-black overflow-hidden">
           <div class="aspect-square bg-gray-300" />
-          <div class="p-3 space-y-2">
+          <div class="p-1.5 sm:p-3 space-y-2">
             <div class="h-3 bg-gray-300 rounded w-3/4" />
             <div class="h-2 bg-gray-300 rounded w-1/2" />
           </div>
@@ -74,7 +74,7 @@
               </div>
             </div>
           </div>
-          <div class="p-3">
+          <div class="p-1.5 sm:p-3">
             <div class="flex items-center justify-between">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-bold text-black truncate">{{ track.title }}</p>
