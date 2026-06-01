@@ -22,10 +22,10 @@
         RECENTLY PLAYED
         <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm2-11H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
       </h2>
-      <div class="flex sm:grid gap-3 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 snap-x snap-mandatory sm:snap-none sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <div class="flex sm:grid gap-3 overflow-x-scroll scrollbar-hide sm:overflow-visible pb-2 sm:pb-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         <div v-for="track in recentTracks" :key="track._id"
           @click="playTrack(track, true)"
-          class="w-36 sm:w-auto flex-shrink-0 snap-start bg-white rounded-xl border-2 border-black overflow-hidden hover:scale-[1.02] transition-transform cursor-pointer group"
+          class="w-36 sm:w-auto flex-shrink-0 bg-white rounded-xl border-2 border-black overflow-hidden hover:scale-[1.02] transition-transform cursor-pointer group"
         >
           <div class="aspect-square bg-gray-300 relative overflow-hidden">
             <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
@@ -43,7 +43,7 @@
         TRENDING NOW
         <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
       </h2>
-      <div v-if="loading" class="flex sm:grid gap-3 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <div v-if="loading" class="flex sm:grid gap-3 overflow-x-scroll scrollbar-hide sm:overflow-visible pb-2 sm:pb-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         <div v-for="i in 4" :key="i" class="w-36 sm:w-auto flex-shrink-0 animate-pulse rounded-2xl border-2 border-black overflow-hidden">
           <div class="aspect-square bg-gray-300" />
           <div class="p-1.5 sm:p-3 space-y-2">
@@ -91,10 +91,10 @@
             </div>
           </div>
         </div>
-        <div class="flex sm:hidden gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+        <div class="flex sm:hidden gap-3 overflow-x-scroll scrollbar-hide pb-2">
           <div v-for="track in featuredTracks" :key="track._id"
             @click="playTrack(track)"
-            class="w-36 flex-shrink-0 snap-start bg-white rounded-2xl overflow-hidden border-2 border-black"
+            class="w-36 flex-shrink-0 bg-white rounded-2xl overflow-hidden border-2 border-black"
           >
             <div class="aspect-square bg-gray-300 relative overflow-hidden">
               <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />

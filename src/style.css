@@ -12,6 +12,9 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
 }
 
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
