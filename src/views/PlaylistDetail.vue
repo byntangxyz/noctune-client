@@ -62,8 +62,8 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border-4 border-black overflow-hidden">
-        <div class="bg-noctune-teal px-6 py-3 flex items-center text-black font-bold border-b-4 border-black">
+      <div class="bg-white rounded-2xl border-4 border-black overflow-x-auto">
+        <div class="bg-noctune-teal px-3 sm:px-6 py-3 flex items-center text-black font-bold border-b-4 border-black">
           <span class="w-12 text-center hidden sm:block">#</span>
           <span class="flex-1">TITLE</span>
           <span class="w-48 text-center hidden sm:block">ARTIST</span>
@@ -72,7 +72,7 @@
         <div class="divide-y divide-gray-200">
           <div v-for="(track, index) in playlist.tracks" :key="track._id"
             @click="playTrack(index)"
-            class="px-6 py-3 flex items-center hover:bg-gray-50 transition-colors cursor-pointer"
+            class="px-3 sm:px-6 py-3 flex items-center hover:bg-gray-50 transition-colors cursor-pointer"
             :class="isCurrentTrack(track) ? 'bg-noctune-teal/10' : ''"
           >
             <span class="w-12 text-center hidden sm:block">

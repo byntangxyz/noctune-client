@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-noctune-cream overflow-x-hidden">
     <div v-if="!isAuthPage">
-      <AppHeader class="fixed top-0 inset-x-0 z-30" />
+      <AppHeader />
       <div class="flex pt-[57px]">
         <Sidebar
           class="fixed left-0 top-[57px] bottom-0 w-64 border-r-4 border-black overflow-y-auto z-20 hidden lg:block"

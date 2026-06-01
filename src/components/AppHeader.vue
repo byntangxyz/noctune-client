@@ -1,5 +1,5 @@
 <template>
-  <header class="bg-noctune-teal px-4 py-3 flex items-center justify-between border-b-4 border-black">
+  <header class="fixed top-0 inset-x-0 z-30 bg-noctune-teal px-4 py-3 flex items-center justify-between border-b-4 border-black">
     <div class="flex items-center gap-4">
       <router-link to="/home" class="text-black font-bold text-2xl tracking-wider font-mono">NOCTUNE</router-link>
     </div>

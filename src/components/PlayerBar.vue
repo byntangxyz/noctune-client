@@ -1,6 +1,12 @@
 <template>
   <div v-if="playerStore.currentTrack" class="fixed bottom-[56px] md:bottom-0 left-0 right-0 bg-noctune-dark border-t-4 border-black z-50">
     <div class="md:hidden flex items-center px-4 py-2 gap-3" @click="openPlayerModal">
+      <div class="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 border border-white/20 bg-black" @click.stop="openPlayerModal">
+        <img v-if="playerStore.currentTrack.coverUrl" :src="coverSrc" alt="" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
+        <div v-else class="w-full h-full flex items-center justify-center">
+          <svg class="w-5 h-3.5 text-white/60" viewBox="0 0 50 30"><rect x="2" y="10" width="3" height="10" fill="currentColor"/><rect x="8" y="5" width="3" height="20" fill="currentColor"/><rect x="14" y="8" width="3" height="14" fill="currentColor"/><rect x="20" y="3" width="3" height="24" fill="currentColor"/><rect x="26" y="7" width="3" height="16" fill="currentColor"/><rect x="32" y="5" width="3" height="20" fill="currentColor"/><rect x="38" y="9" width="3" height="12" fill="currentColor"/><rect x="44" y="11" width="3" height="8" fill="currentColor"/></svg>
+        </div>
+      </div>
       <button @click.stop="playerStore.togglePlay()" class="w-9 h-9 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
         <svg v-if="playerStore.isPlaying" class="w-4 h-4 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
         <svg v-else class="w-4 h-4 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
