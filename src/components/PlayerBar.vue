@@ -1,6 +1,21 @@
 <template>
   <div v-if="playerStore.currentTrack" class="fixed bottom-[56px] md:bottom-0 left-0 right-0 bg-noctune-dark border-t-4 border-black z-50">
-    <div class="flex items-center px-4 py-2 max-w-screen-2xl mx-auto">
+    <div class="md:hidden flex items-center px-4 py-2 gap-3" @click="openPlayerModal">
+      <button @click.stop="playerStore.togglePlay()" class="w-9 h-9 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
+        <svg v-if="playerStore.isPlaying" class="w-4 h-4 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        <svg v-else class="w-4 h-4 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="relative flex-1 flex items-center h-8" @click.stop="onSeekClick">
+        <div class="w-full h-1.5 bg-gray-700 rounded cursor-pointer overflow-hidden">
+          <div class="h-full bg-noctune-teal rounded transition-[width] duration-200" :style="{ width: `${(playerStore.progress / (playerStore.duration || 1)) * 100}%` }" />
+        </div>
+      </div>
+      <button @click.stop="toggleLike" class="transition-colors flex-shrink-0">
+        <svg class="w-5 h-5" :class="isLiked ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+      </button>
+    </div>
+
+    <div class="hidden md:flex items-center px-4 py-2 max-w-screen-2xl mx-auto">
       <div class="flex items-center gap-3 w-56 lg:w-80">
         <div class="w-12 h-12 bg-black rounded-lg overflow-hidden flex-shrink-0 border border-white/20 relative">
           <img v-if="playerStore.currentTrack.coverUrl" :src="coverSrc" alt="" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
@@ -62,6 +77,9 @@
       </div>
 
       <div class="lg:w-80 flex items-center justify-end gap-2">
+        <button @click="openPlayerModal" class="text-gray-400 hover:text-white transition-colors hidden lg:block">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+        </button>
         <span class="text-xs text-gray-500 font-mono hidden lg:inline">{{ queuePosition }}</span>
         <button @click="toggleLike" class="transition-colors">
           <svg class="w-5 h-5" :class="isLiked ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
@@ -81,6 +99,7 @@
     </div>
 
     <QueuePanel :show="showQueuePanel" @close="showQueuePanel = false" />
+    <PlayerModal :show="showPlayerModal" @close="showPlayerModal = false" />
   </div>
 </template>
 
@@ -92,6 +111,7 @@ import { useAuthStore } from '../stores/authStore.js'
 import { formatUrl } from '../lib/utils.js'
 import { useAuthGate } from '../composables/useAuthGate.js'
 import QueuePanel from './QueuePanel.vue'
+import PlayerModal from './PlayerModal.vue'
 
 const playerStore = usePlayerStore()
 const queueStore = useQueueStore()
@@ -101,6 +121,11 @@ const { requireAuth } = useAuthGate()
 const isLiked = ref(false)
 const seekTooltipVal = ref(null)
 const showQueuePanel = ref(false)
+const showPlayerModal = ref(false)
+
+function openPlayerModal() {
+  showPlayerModal.value = true
+}
 
 function formatSeekTime(seconds) {
   const m = Math.floor(seconds / 60)

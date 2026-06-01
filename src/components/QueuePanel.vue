@@ -1,5 +1,5 @@
 <template>
-  <div v-if="show" class="fixed inset-0 z-40">
+  <div v-if="show" class="fixed inset-0 z-[70]">
     <div class="absolute inset-0 bg-black/30" @click="$emit('close')" />
     <div class="absolute right-0 top-0 bottom-0 w-80 bg-noctune-cream border-l-4 border-black shadow-[-4px_0_0_0_#000] p-4 overflow-y-auto flex flex-col">
       <div class="flex items-center justify-between mb-4">

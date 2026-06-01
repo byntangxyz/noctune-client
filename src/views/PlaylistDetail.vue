@@ -12,10 +12,10 @@
       </div>
       <div class="space-y-3">
         <div v-for="i in 5" :key="i" class="flex items-center gap-4">
-          <div class="w-8 h-4 bg-gray-200 rounded" />
-          <div class="w-10 h-10 bg-gray-200 rounded-lg" />
+          <div class="w-8 h-4 bg-gray-200 rounded hidden sm:block" />
+          <div class="w-10 h-10 bg-gray-200 rounded-lg hidden sm:block" />
           <div class="h-3 bg-gray-200 rounded flex-1" />
-          <div class="h-3 bg-gray-200 rounded w-24" />
+          <div class="h-3 bg-gray-200 rounded w-24 hidden sm:block" />
         </div>
       </div>
     </div>
@@ -64,9 +64,9 @@
 
       <div class="bg-white rounded-2xl border-4 border-black overflow-hidden">
         <div class="bg-noctune-teal px-6 py-3 flex items-center text-black font-bold border-b-4 border-black">
-          <span class="w-12 text-center">#</span>
-          <span class="flex-1 text-center">TITLE</span>
-          <span class="w-48 text-center">ARTIST</span>
+          <span class="w-12 text-center hidden sm:block">#</span>
+          <span class="flex-1">TITLE</span>
+          <span class="w-48 text-center hidden sm:block">ARTIST</span>
           <span class="w-24 text-center"></span>
         </div>
         <div class="divide-y divide-gray-200">
@@ -75,24 +75,24 @@
             class="px-6 py-3 flex items-center hover:bg-gray-50 transition-colors cursor-pointer"
             :class="isCurrentTrack(track) ? 'bg-noctune-teal/10' : ''"
           >
-            <span class="w-12 text-center">
+            <span class="w-12 text-center hidden sm:block">
               <svg v-if="isCurrentTrack(track) && playerStore.isPlaying" class="w-4 h-4 text-noctune-teal mx-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
               <span v-else class="text-gray-500">{{ index + 1 }}</span>
             </span>
             <div class="flex-1 flex items-center gap-4">
-              <div class="w-12 h-12 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black">
+              <div class="w-12 h-12 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black hidden sm:block">
                 <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
               </div>
               <span class="font-medium text-sm truncate" :class="isCurrentTrack(track) ? 'text-noctune-teal' : 'text-black'">{{ track.title }}</span>
             </div>
-            <span class="w-48 text-center text-gray-600 text-sm truncate">{{ track.artist }}</span>
+            <span class="w-48 text-center text-gray-600 text-sm truncate hidden sm:block">{{ track.artist }}</span>
             <button @click.stop="toggleLike(track)" class="w-10 flex justify-center transition-colors cursor-pointer">
               <svg class="w-5 h-5" :class="isLiked(track) ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </button>
             <button @click.stop="openAddToPlaylist(track)" class="w-8 flex justify-center transition-colors text-gray-400 hover:text-noctune-teal cursor-pointer">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
             </button>
-            <button @click.stop="handleRemoveTrack(track)" class="w-8 flex justify-center transition-colors text-red-400 hover:text-red-600 cursor-pointer">
+            <button @click.stop="handleRemoveTrack(track)" class="w-8 flex justify-center transition-colors text-red-400 hover:text-red-600 cursor-pointer hidden sm:block">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>

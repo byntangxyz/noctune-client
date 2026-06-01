@@ -46,18 +46,18 @@
       </h2>
       <div v-if="allLoading" class="space-y-3 p-4">
         <div v-for="i in 5" :key="i" class="flex items-center gap-4 animate-pulse">
-          <div class="w-8 h-4 bg-gray-200 rounded" />
-          <div class="w-10 h-10 bg-gray-200 rounded-lg" />
+          <div class="w-8 h-4 bg-gray-200 rounded hidden sm:block" />
+          <div class="w-10 h-10 bg-gray-200 rounded-lg hidden sm:block" />
           <div class="h-3 bg-gray-200 rounded flex-1" />
-          <div class="h-3 bg-gray-200 rounded w-24" />
-          <div class="h-3 bg-gray-200 rounded w-20" />
+          <div class="h-3 bg-gray-200 rounded w-24 hidden sm:block" />
+          <div class="h-3 bg-gray-200 rounded w-20 hidden sm:block" />
         </div>
       </div>
       <div v-else class="bg-white rounded-2xl border-4 border-black overflow-hidden">
         <div class="bg-noctune-teal px-6 py-3 flex items-center text-black font-bold border-b-4 border-black">
           <span class="flex-1">TITLE</span>
-          <span class="w-40 text-center">ARTIST</span>
-          <span class="w-32 text-center">ALBUM</span>
+          <span class="w-40 text-center hidden sm:block">ARTIST</span>
+          <span class="w-32 text-center hidden sm:block">ALBUM</span>
           <span class="w-12 text-center"></span>
         </div>
         <div class="divide-y divide-gray-200">
@@ -67,17 +67,17 @@
             :class="isCurrentTrack(track) ? 'bg-noctune-teal/10' : ''"
           >
             <div class="flex-1 flex items-center gap-3">
-              <span class="text-sm text-gray-400 w-6">
+              <span class="text-sm text-gray-400 w-6 hidden sm:block">
                 <svg v-if="isCurrentTrack(track) && playerStore.isPlaying" class="w-4 h-4 text-noctune-teal inline" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                 <span v-else>{{ index + 1 }}</span>
               </span>
-              <div class="w-10 h-10 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black">
+              <div class="w-10 h-10 rounded-lg flex-shrink-0 overflow-hidden bg-gray-300 border border-black hidden sm:block">
             <img v-if="track.coverUrl" :src="formatUrl(track.coverUrl)" class="w-full h-full object-cover" loading="lazy" @error="onImgError" />
               </div>
               <span class="font-medium text-sm truncate" :class="isCurrentTrack(track) ? 'text-noctune-teal' : 'text-black'">{{ track.title }}</span>
             </div>
-            <span class="w-40 text-center text-gray-600 text-sm truncate">{{ track.artist }}</span>
-            <span class="w-32 text-center text-gray-600 text-sm truncate">{{ track.album }}</span>
+            <span class="w-40 text-center text-gray-600 text-sm truncate hidden sm:block">{{ track.artist }}</span>
+            <span class="w-32 text-center text-gray-600 text-sm truncate hidden sm:block">{{ track.album }}</span>
             <button @click.stop="toggleLike(track)" class="w-10 flex justify-center transition-colors">
               <svg class="w-5 h-5" :class="isLiked(track) ? 'fill-red-400 text-red-400' : 'text-gray-400 hover:text-red-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </button>
