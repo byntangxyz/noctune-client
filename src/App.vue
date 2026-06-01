@@ -1,14 +1,17 @@
 <template>
-  <div class="min-h-screen bg-noctune-cream">
+  <div class="min-h-screen bg-noctune-cream overflow-x-hidden">
     <div v-if="!isAuthPage">
-      <AppHeader class="sticky top-0 z-30" />
-      <div class="flex">
+      <AppHeader class="fixed top-0 z-30" />
+      <div class="flex pt-[57px]">
         <Sidebar
           class="fixed left-0 top-[57px] bottom-0 w-64 border-r-4 border-black overflow-y-auto z-20 hidden lg:block"
         />
         <main
-          class="flex-1 min-h-[calc(100vh-57px)] ml-0 lg:ml-64"
-          :class="{ 'pb-20': hasPlayer, 'pb-16 md:pb-0': !hasPlayer }"
+          class="flex-1 min-h-screen ml-0 lg:ml-64"
+          :class="{
+            'pb-[112px] md:pb-20': hasPlayer,
+            'pb-[56px] md:pb-0': !hasPlayer
+          }"
         >
           <router-view />
         </main>

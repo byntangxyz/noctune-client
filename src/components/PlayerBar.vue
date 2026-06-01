@@ -1,5 +1,5 @@
 <template>
-  <div v-if="playerStore.currentTrack" class="fixed bottom-0 left-0 right-0 bg-noctune-dark border-t-4 border-black z-50">
+  <div v-if="playerStore.currentTrack" class="fixed bottom-[56px] md:bottom-0 left-0 right-0 bg-noctune-dark border-t-4 border-black z-50">
     <div class="flex items-center px-4 py-2 max-w-screen-2xl mx-auto">
       <div class="flex items-center gap-3 w-56 lg:w-80">
         <div class="w-12 h-12 bg-black rounded-lg overflow-hidden flex-shrink-0 border border-white/20 relative">
